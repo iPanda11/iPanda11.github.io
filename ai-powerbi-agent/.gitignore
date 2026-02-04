@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.credentials.vault
+*.vault
+
+# Audit logs (contain operational data)
+audit_logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated templates
+*_template.json
