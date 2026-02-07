@@ -1,9 +1,1028 @@
-<html>
- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LGMF Construction Job Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1a365d;
+      --primary-light: #2a4a7f;
+      --accent: #e67e22;
+      --accent-hover: #d35400;
+      --bg: #f0f2f5;
+      --card-bg: #ffffff;
+      --text: #1a202c;
+      --text-muted: #718096;
+      --border: #e2e8f0;
+      --success: #38a169;
+      --warning: #dd6b20;
+      --info: #3182ce;
+      --danger: #e53e3e;
+      --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+      --radius: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      padding: 1.25rem 2rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .header h1 span {
+      color: var(--accent);
+    }
+    .header-subtitle {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      font-weight: 400;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      max-width: 1400px;
+      margin: 1.5rem auto 0;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+      transition: transform 0.15s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-card.accent { border-left-color: var(--accent); }
+    .stat-card.success { border-left-color: var(--success); }
+    .stat-card.info { border-left-color: var(--info); }
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.25rem;
+    }
+
+    /* Main Layout */
+    .main {
+      max-width: 1400px;
+      margin: 1.5rem auto;
+      padding: 0 2rem 2rem;
+    }
+
+    /* Filter Section */
+    .filter-panel {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .filter-panel h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+    .filter-group {
+      flex: 1;
+      min-width: 180px;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .filter-group select,
+    .filter-group input {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: white;
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,54,93,0.1);
+    }
+    .btn {
+      padding: 0.6rem 1.25rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #cbd5e0; }
+
+    /* Active Filters */
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .filter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.75rem;
+      background: #ebf4ff;
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .filter-tag button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0;
+      opacity: 0.6;
+    }
+    .filter-tag button:hover { opacity: 1; }
+
+    /* Results Info */
+    .results-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .results-count {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .results-count strong {
+      color: var(--text);
+    }
+    .sort-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .sort-controls label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .sort-controls select {
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: white;
+    }
+
+    /* Job Cards Grid */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 1rem;
+    }
+    .job-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .job-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+    .job-card-header {
+      padding: 1rem 1.25rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .job-card-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+    .job-location {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .job-card-body {
+      padding: 1rem 1.25rem;
+    }
+    .job-detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      font-size: 0.85rem;
+    }
+    .job-detail-row .label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .job-detail-row .value {
+      font-weight: 600;
+      text-align: right;
+    }
+    .job-card-footer {
+      padding: 0.75rem 1.25rem;
+      background: #f7fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .status-badge.bidding {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-badge.awarded {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .status-badge.in-progress {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .status-badge.completed {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .status-badge.planning {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    /* Scope Tags */
+    .scope-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+    }
+    .scope-tag {
+      padding: 0.15rem 0.5rem;
+      background: #f1f5f9;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Value formatting */
+    .value-highlight {
+      color: var(--success);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+      opacity: 0.4;
+    }
+    .empty-state h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    /* Map placeholder */
+    .map-section {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .map-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .map-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .map-container {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background: #e8ecf1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .map-container svg {
+      width: 95%;
+      max-height: 380px;
+    }
+    .map-state {
+      fill: #cbd5e0;
+      stroke: #fff;
+      stroke-width: 1.5;
+      cursor: pointer;
+      transition: fill 0.15s ease;
+    }
+    .map-state:hover { fill: #a0aec0; }
+    .map-state.active { fill: var(--accent); }
+    .map-state.has-jobs { fill: #93c5fd; }
+    .map-state.has-jobs:hover { fill: #60a5fa; }
+    .map-state.has-jobs.active { fill: var(--accent); }
+
+    .map-tooltip {
+      position: absolute;
+      background: var(--primary);
+      color: white;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 10;
+      white-space: nowrap;
+    }
+    .map-tooltip.visible { opacity: 1; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    .pagination button {
+      padding: 0.5rem 0.85rem;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .pagination button:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .pagination button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .pagination button.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .pagination .page-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header { padding: 1rem; }
+      .main { padding: 0 1rem 1rem; }
+      .stats-bar { padding: 0 1rem; grid-template-columns: repeat(2, 1fr); }
+      .jobs-grid { grid-template-columns: 1fr; }
+      .filter-row { flex-direction: column; }
+      .filter-group { min-width: 100%; }
+      .map-container { height: 250px; }
+    }
+  </style>
+</head>
 <body>
-  <h1>Andrew</h1>
-  <p>Welcome to my website!</p>
-  <img src="https://content.codecademy.com/articles/github-pages-via-web-app/happy-ice-cream.gif" />
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div>
+        <h1><span>LGMF</span> Construction Job Tracker</h1>
+        <div class="header-subtitle">Light Gauge Metal Framing Projects Across the USA</div>
+      </div>
+      <div style="font-size:0.85rem; opacity:0.8;">
+        Last updated: <span id="lastUpdated"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Total Jobs</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-label">Active States</div>
+      <div class="stat-value" id="statStates">0</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-value" id="statInProgress">0</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-label">Total Value</div>
+      <div class="stat-value" id="statValue">$0</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- US Map -->
+    <div class="map-section">
+      <div class="map-header">
+        <h2>Job Locations by State</h2>
+        <span id="mapInfo" style="font-size:0.8rem; color:var(--text-muted);">Click a state to filter</span>
+      </div>
+      <div class="map-container" id="mapContainer">
+        <div class="map-tooltip" id="mapTooltip"></div>
+        <!-- SVG map injected by JS -->
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-panel">
+      <h2>Filter Jobs</h2>
+      <div class="filter-row">
+        <div class="filter-group">
+          <label>State</label>
+          <select id="filterState">
+            <option value="">All States</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Status</label>
+          <select id="filterStatus">
+            <option value="">All Statuses</option>
+            <option value="planning">Planning</option>
+            <option value="bidding">Bidding</option>
+            <option value="awarded">Awarded</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Project Type</label>
+          <select id="filterType">
+            <option value="">All Types</option>
+            <option value="commercial">Commercial</option>
+            <option value="residential">Residential Multi-Family</option>
+            <option value="healthcare">Healthcare</option>
+            <option value="education">Education</option>
+            <option value="hospitality">Hospitality</option>
+            <option value="mixed-use">Mixed Use</option>
+            <option value="industrial">Industrial</option>
+            <option value="government">Government</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Search</label>
+          <input type="text" id="filterSearch" placeholder="Job name, contractor, city...">
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+          <button class="btn btn-secondary" onclick="clearFilters()">Clear</button>
+        </div>
+      </div>
+      <div class="active-filters" id="activeFilters"></div>
+    </div>
+
+    <!-- Results Info & Sort -->
+    <div class="results-info">
+      <div class="results-count" id="resultsCount">Showing <strong>0</strong> of <strong>0</strong> jobs</div>
+      <div class="sort-controls">
+        <label>Sort by:</label>
+        <select id="sortBy" onchange="applyFilters()">
+          <option value="date-desc">Newest First</option>
+          <option value="date-asc">Oldest First</option>
+          <option value="value-desc">Highest Value</option>
+          <option value="value-asc">Lowest Value</option>
+          <option value="name-asc">Name A-Z</option>
+          <option value="sqft-desc">Largest Sq Ft</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Job Cards -->
+    <div class="jobs-grid" id="jobsGrid"></div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+<script>
+// ========== SAMPLE DATA ==========
+const constructionJobs = [
+  // ALABAMA
+  { id: 1, name: "Birmingham Medical Plaza", city: "Birmingham", state: "AL", stateFull: "Alabama", status: "in-progress", type: "healthcare", contractor: "Southern Steel Framers", value: 4200000, sqft: 45000, startDate: "2025-09-15", scope: ["Interior Framing", "Curtain Wall Support", "Ceiling Grid"], description: "3-story medical office building with full LGMF interior partitions and exterior curtain wall framing." },
+  { id: 2, name: "Huntsville Tech Campus Bldg C", city: "Huntsville", state: "AL", stateFull: "Alabama", status: "bidding", type: "commercial", contractor: "TBD", value: 6800000, sqft: 72000, startDate: "2026-04-01", scope: ["Exterior Framing", "Interior Framing", "Shaft Walls"], description: "Technology campus expansion with cold-formed steel framing throughout." },
+
+  // ARIZONA
+  { id: 3, name: "Phoenix Sunridge Apartments", city: "Phoenix", state: "AZ", stateFull: "Arizona", status: "in-progress", type: "residential", contractor: "Desert Metal Works", value: 8500000, sqft: 120000, startDate: "2025-06-01", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Joists"], description: "5-story, 180-unit multifamily with full load-bearing LGMF structure." },
+  { id: 4, name: "Scottsdale Resort Renovation", city: "Scottsdale", state: "AZ", stateFull: "Arizona", status: "planning", type: "hospitality", contractor: "AZ Framing Solutions", value: 3100000, sqft: 38000, startDate: "2026-06-15", scope: ["Interior Framing", "Furring", "Soffits"], description: "Resort wing renovation with light gauge metal framing for interior remodel." },
+
+  // CALIFORNIA
+  { id: 5, name: "LA Union Station Mixed-Use Tower", city: "Los Angeles", state: "CA", stateFull: "California", status: "in-progress", type: "mixed-use", contractor: "Pacific Steel Framing", value: 22000000, sqft: 280000, startDate: "2025-03-10", scope: ["Exterior Framing", "Interior Framing", "Curtain Wall", "Shaft Walls"], description: "32-story mixed-use tower with CFS exterior wall framing and full interior partitions." },
+  { id: 6, name: "San Francisco SOMA Residences", city: "San Francisco", state: "CA", stateFull: "California", status: "awarded", type: "residential", contractor: "Bay Area Metal Framers", value: 14500000, sqft: 165000, startDate: "2026-01-15", scope: ["Load-Bearing Walls", "Interior Framing", "Roof Trusses"], description: "8-story residential building, load-bearing CFS structure with panelized walls." },
+  { id: 7, name: "San Diego Biotech Lab Fit-Out", city: "San Diego", state: "CA", stateFull: "California", status: "in-progress", type: "commercial", contractor: "SoCal Framing Inc.", value: 5600000, sqft: 55000, startDate: "2025-08-20", scope: ["Interior Framing", "Cleanroom Walls", "Ceiling Systems"], description: "Biotech laboratory interior fit-out with specialized LGMF wall systems." },
+  { id: 8, name: "Sacramento State Office Complex", city: "Sacramento", state: "CA", stateFull: "California", status: "bidding", type: "government", contractor: "TBD", value: 9200000, sqft: 95000, startDate: "2026-05-01", scope: ["Exterior Framing", "Interior Framing", "Shaft Walls"], description: "State government office complex with CFS framing for sustainability targets." },
+
+  // COLORADO
+  { id: 9, name: "Denver LoDo Lofts", city: "Denver", state: "CO", stateFull: "Colorado", status: "in-progress", type: "residential", contractor: "Rocky Mountain Framing", value: 7200000, sqft: 88000, startDate: "2025-07-12", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Systems"], description: "6-story urban loft development with panelized CFS load-bearing structure." },
+  { id: 10, name: "Colorado Springs Medical Center", city: "Colorado Springs", state: "CO", stateFull: "Colorado", status: "planning", type: "healthcare", contractor: "Front Range Steel", value: 11500000, sqft: 130000, startDate: "2026-08-01", scope: ["Exterior Framing", "Interior Framing", "Radiation Walls", "Soffits"], description: "New medical center with extensive LGMF systems including specialized shielding walls." },
+
+  // FLORIDA
+  { id: 11, name: "Miami Brickell Tower Interiors", city: "Miami", state: "FL", stateFull: "Florida", status: "in-progress", type: "mixed-use", contractor: "Sunshine State Framing", value: 16000000, sqft: 210000, startDate: "2025-04-01", scope: ["Interior Framing", "Curtain Wall Support", "Shaft Walls", "Ceiling Grid"], description: "45-story luxury tower interior framing package with hurricane-rated assemblies." },
+  { id: 12, name: "Orlando Theme Park Hotel", city: "Orlando", state: "FL", stateFull: "Florida", status: "awarded", type: "hospitality", contractor: "FL Premier Framing", value: 19500000, sqft: 245000, startDate: "2025-12-01", scope: ["Exterior Framing", "Interior Framing", "Load-Bearing Walls"], description: "500-room resort hotel with 4-story LGMF load-bearing wings." },
+  { id: 13, name: "Tampa Bay Elementary School", city: "Tampa", state: "FL", stateFull: "Florida", status: "bidding", type: "education", contractor: "TBD", value: 4800000, sqft: 52000, startDate: "2026-03-15", scope: ["Exterior Framing", "Interior Framing", "Trusses"], description: "New K-5 school building with CFS framing designed for hurricane wind loads." },
+  { id: 14, name: "Jacksonville Warehouse Conversion", city: "Jacksonville", state: "FL", stateFull: "Florida", status: "planning", type: "commercial", contractor: "North FL Framing", value: 3400000, sqft: 40000, startDate: "2026-07-01", scope: ["Interior Framing", "Mezzanine Framing", "Soffits"], description: "Historic warehouse-to-office conversion using LGMF for new interior spaces." },
+
+  // GEORGIA
+  { id: 15, name: "Atlanta Midtown Office Tower", city: "Atlanta", state: "GA", stateFull: "Georgia", status: "in-progress", type: "commercial", contractor: "Peach State Framers", value: 12800000, sqft: 155000, startDate: "2025-05-20", scope: ["Exterior Framing", "Interior Framing", "Curtain Wall", "Shaft Walls"], description: "22-story Class A office with full CFS exterior and interior framing." },
+  { id: 16, name: "Savannah Historic Inn Expansion", city: "Savannah", state: "GA", stateFull: "Georgia", status: "awarded", type: "hospitality", contractor: "Coastal Framing Co.", value: 2900000, sqft: 28000, startDate: "2026-02-01", scope: ["Interior Framing", "Furring", "Soffits"], description: "Boutique hotel expansion with LGMF for new guest wing." },
+
+  // ILLINOIS
+  { id: 17, name: "Chicago West Loop High-Rise", city: "Chicago", state: "IL", stateFull: "Illinois", status: "in-progress", type: "residential", contractor: "Windy City Steel Framing", value: 18500000, sqft: 225000, startDate: "2025-02-01", scope: ["Interior Framing", "Exterior Framing", "Shaft Walls", "Curtain Wall"], description: "38-story residential tower with CFS infill wall systems and shaft walls." },
+  { id: 18, name: "Naperville School District Phase 2", city: "Naperville", state: "IL", stateFull: "Illinois", status: "bidding", type: "education", contractor: "TBD", value: 7600000, sqft: 85000, startDate: "2026-04-15", scope: ["Exterior Framing", "Interior Framing", "Roof Trusses"], description: "Two new school buildings with CFS structural and non-structural framing." },
+
+  // MASSACHUSETTS
+  { id: 19, name: "Boston Seaport Lab Building", city: "Boston", state: "MA", stateFull: "Massachusetts", status: "in-progress", type: "commercial", contractor: "New England Framing", value: 13200000, sqft: 142000, startDate: "2025-06-15", scope: ["Interior Framing", "Exterior Framing", "Curtain Wall Support"], description: "Life sciences building with extensive CFS framing in Seaport Innovation District." },
+  { id: 20, name: "Cambridge University Housing", city: "Cambridge", state: "MA", stateFull: "Massachusetts", status: "awarded", type: "education", contractor: "Northeast Steel Systems", value: 9800000, sqft: 110000, startDate: "2025-11-01", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Joists"], description: "6-story student housing with panelized load-bearing CFS structure." },
+
+  // MICHIGAN
+  { id: 21, name: "Detroit Riverfront Condos", city: "Detroit", state: "MI", stateFull: "Michigan", status: "planning", type: "residential", contractor: "Motor City Framing", value: 10200000, sqft: 125000, startDate: "2026-09-01", scope: ["Load-Bearing Walls", "Interior Framing", "Roof Trusses", "Floor Systems"], description: "Waterfront condominium development with full CFS structure." },
+
+  // MINNESOTA
+  { id: 22, name: "Minneapolis North Loop Apartments", city: "Minneapolis", state: "MN", stateFull: "Minnesota", status: "in-progress", type: "residential", contractor: "Northern Steel Framers", value: 8900000, sqft: 105000, startDate: "2025-05-01", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Systems"], description: "7-story apartment complex with load-bearing CFS designed for extreme cold climate." },
+
+  // NEVADA
+  { id: 23, name: "Las Vegas Strip Hotel Renovation", city: "Las Vegas", state: "NV", stateFull: "Nevada", status: "in-progress", type: "hospitality", contractor: "Silver State Framing", value: 14000000, sqft: 180000, startDate: "2025-04-15", scope: ["Interior Framing", "Furring", "Soffits", "Ceiling Systems"], description: "Major casino hotel interior renovation with LGMF throughout 800 guest rooms." },
+  { id: 24, name: "Reno Distribution Center Office", city: "Reno", state: "NV", stateFull: "Nevada", status: "bidding", type: "industrial", contractor: "TBD", value: 2200000, sqft: 25000, startDate: "2026-03-01", scope: ["Interior Framing", "Mezzanine Framing"], description: "Office build-out within new distribution center using LGMF." },
+
+  // NEW JERSEY
+  { id: 25, name: "Jersey City Waterfront Tower", city: "Jersey City", state: "NJ", stateFull: "New Jersey", status: "in-progress", type: "residential", contractor: "Garden State Framing", value: 15700000, sqft: 195000, startDate: "2025-03-01", scope: ["Interior Framing", "Exterior Framing", "Shaft Walls", "Curtain Wall"], description: "28-story luxury residential tower on the Hudson waterfront." },
+
+  // NEW YORK
+  { id: 26, name: "Manhattan Hudson Yards Office", city: "New York", state: "NY", stateFull: "New York", status: "in-progress", type: "commercial", contractor: "Empire Framing Group", value: 25000000, sqft: 320000, startDate: "2025-01-15", scope: ["Interior Framing", "Curtain Wall Support", "Shaft Walls", "Ceiling Systems"], description: "Class A office building interior framing package at Hudson Yards." },
+  { id: 27, name: "Brooklyn Navy Yard Mixed-Use", city: "Brooklyn", state: "NY", stateFull: "New York", status: "awarded", type: "mixed-use", contractor: "Metro Steel Framers", value: 11400000, sqft: 135000, startDate: "2026-01-01", scope: ["Exterior Framing", "Interior Framing", "Load-Bearing Walls"], description: "Adaptive reuse mixed-use project with CFS additions and interior build-out." },
+  { id: 28, name: "Buffalo Children's Hospital Wing", city: "Buffalo", state: "NY", stateFull: "New York", status: "bidding", type: "healthcare", contractor: "TBD", value: 8100000, sqft: 78000, startDate: "2026-06-01", scope: ["Interior Framing", "Radiation Walls", "Shaft Walls", "Soffits"], description: "New pediatric wing with specialized LGMF wall systems." },
+
+  // NORTH CAROLINA
+  { id: 29, name: "Charlotte Uptown Mixed-Use", city: "Charlotte", state: "NC", stateFull: "North Carolina", status: "in-progress", type: "mixed-use", contractor: "Carolina Framing Co.", value: 13500000, sqft: 168000, startDate: "2025-04-10", scope: ["Exterior Framing", "Interior Framing", "Curtain Wall", "Shaft Walls"], description: "20-story mixed-use tower in Uptown Charlotte with full CFS framing." },
+  { id: 30, name: "Raleigh Research Triangle Lab", city: "Raleigh", state: "NC", stateFull: "North Carolina", status: "planning", type: "commercial", contractor: "Triangle Steel Framers", value: 6300000, sqft: 68000, startDate: "2026-07-15", scope: ["Interior Framing", "Cleanroom Walls", "Ceiling Systems"], description: "Research laboratory with LGMF interior systems." },
+
+  // OHIO
+  { id: 31, name: "Columbus Convention Hotel", city: "Columbus", state: "OH", stateFull: "Ohio", status: "awarded", type: "hospitality", contractor: "Buckeye Framing", value: 10800000, sqft: 140000, startDate: "2025-12-15", scope: ["Interior Framing", "Exterior Framing", "Shaft Walls"], description: "Convention center hotel with CFS framing throughout." },
+  { id: 32, name: "Cleveland Clinic Expansion", city: "Cleveland", state: "OH", stateFull: "Ohio", status: "in-progress", type: "healthcare", contractor: "Great Lakes Framing", value: 7500000, sqft: 82000, startDate: "2025-08-01", scope: ["Interior Framing", "Radiation Walls", "Shaft Walls", "Soffits"], description: "Medical clinic expansion with specialized LGMF wall assemblies." },
+
+  // OREGON
+  { id: 33, name: "Portland Pearl District Condos", city: "Portland", state: "OR", stateFull: "Oregon", status: "in-progress", type: "residential", contractor: "Pacific NW Framing", value: 9600000, sqft: 115000, startDate: "2025-07-01", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Systems", "Roof Trusses"], description: "7-story condominium with panelized CFS structure in seismic zone." },
+
+  // PENNSYLVANIA
+  { id: 34, name: "Philadelphia Navy Yard Office", city: "Philadelphia", state: "PA", stateFull: "Pennsylvania", status: "in-progress", type: "commercial", contractor: "Keystone Steel Framing", value: 8400000, sqft: 98000, startDate: "2025-05-15", scope: ["Interior Framing", "Exterior Framing", "Curtain Wall Support"], description: "Office development in Philadelphia Navy Yard with CFS framing." },
+  { id: 35, name: "Pittsburgh University Dorm", city: "Pittsburgh", state: "PA", stateFull: "Pennsylvania", status: "bidding", type: "education", contractor: "TBD", value: 11200000, sqft: 145000, startDate: "2026-05-15", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Joists", "Roof Trusses"], description: "8-story student dormitory with full load-bearing CFS structure." },
+
+  // TENNESSEE
+  { id: 36, name: "Nashville Music Row Hotel", city: "Nashville", state: "TN", stateFull: "Tennessee", status: "in-progress", type: "hospitality", contractor: "Volunteer Framing", value: 12000000, sqft: 150000, startDate: "2025-03-20", scope: ["Interior Framing", "Exterior Framing", "Curtain Wall", "Soffits"], description: "Boutique hotel on Music Row with CFS exterior and interior framing." },
+  { id: 37, name: "Memphis Distribution Center Offices", city: "Memphis", state: "TN", stateFull: "Tennessee", status: "completed", type: "industrial", contractor: "Mid-South Framing", value: 1800000, sqft: 18000, startDate: "2025-01-10", scope: ["Interior Framing", "Mezzanine Framing"], description: "Office space within logistics hub built with LGMF." },
+
+  // TEXAS
+  { id: 38, name: "Houston Energy Corridor Tower", city: "Houston", state: "TX", stateFull: "Texas", status: "in-progress", type: "commercial", contractor: "Lone Star Framing", value: 17500000, sqft: 220000, startDate: "2025-02-15", scope: ["Interior Framing", "Exterior Framing", "Curtain Wall", "Shaft Walls"], description: "25-story energy sector office tower with full CFS framing package." },
+  { id: 39, name: "Dallas Uptown Luxury Apartments", city: "Dallas", state: "TX", stateFull: "Texas", status: "in-progress", type: "residential", contractor: "Texas Steel Framers", value: 14200000, sqft: 175000, startDate: "2025-04-01", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Systems"], description: "5-story wrap-style apartment complex with CFS load-bearing structure." },
+  { id: 40, name: "Austin Tech Campus Building A", city: "Austin", state: "TX", stateFull: "Texas", status: "awarded", type: "commercial", contractor: "Capital City Framing", value: 9800000, sqft: 112000, startDate: "2025-11-15", scope: ["Interior Framing", "Exterior Framing", "Roof Trusses"], description: "Tech campus office building with CFS framing for rapid construction." },
+  { id: 41, name: "San Antonio ISD Middle School", city: "San Antonio", state: "TX", stateFull: "Texas", status: "planning", type: "education", contractor: "Alamo Framing", value: 6100000, sqft: 65000, startDate: "2026-08-15", scope: ["Exterior Framing", "Interior Framing", "Roof Trusses"], description: "New middle school with CFS structural framing." },
+  { id: 42, name: "Fort Worth Medical District Clinic", city: "Fort Worth", state: "TX", stateFull: "Texas", status: "bidding", type: "healthcare", contractor: "TBD", value: 5300000, sqft: 48000, startDate: "2026-04-15", scope: ["Interior Framing", "Radiation Walls", "Ceiling Systems"], description: "Outpatient clinic in the medical district with specialized LGMF systems." },
+
+  // VIRGINIA
+  { id: 43, name: "Arlington Pentagon City Condos", city: "Arlington", state: "VA", stateFull: "Virginia", status: "in-progress", type: "residential", contractor: "Virginia Framing Group", value: 11600000, sqft: 138000, startDate: "2025-06-01", scope: ["Interior Framing", "Exterior Framing", "Shaft Walls", "Curtain Wall"], description: "18-story residential tower near Pentagon City Metro." },
+  { id: 44, name: "Richmond Data Center Office", city: "Richmond", state: "VA", stateFull: "Virginia", status: "awarded", type: "commercial", contractor: "Old Dominion Framing", value: 3800000, sqft: 42000, startDate: "2026-01-15", scope: ["Interior Framing", "Furring", "Ceiling Systems"], description: "Office and command center within data center campus." },
+
+  // WASHINGTON
+  { id: 45, name: "Seattle South Lake Union Lab", city: "Seattle", state: "WA", stateFull: "Washington", status: "in-progress", type: "commercial", contractor: "Emerald City Framing", value: 15300000, sqft: 185000, startDate: "2025-03-01", scope: ["Interior Framing", "Exterior Framing", "Curtain Wall", "Shaft Walls"], description: "Life sciences building in South Lake Union with extensive CFS systems." },
+  { id: 46, name: "Tacoma Waterfront Apartments", city: "Tacoma", state: "WA", stateFull: "Washington", status: "planning", type: "residential", contractor: "NW Metal Framers", value: 8800000, sqft: 102000, startDate: "2026-09-15", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Systems"], description: "Waterfront apartment complex with CFS load-bearing structure." },
+
+  // WASHINGTON D.C.
+  { id: 47, name: "DC Capitol Hill Office Renovation", city: "Washington", state: "DC", stateFull: "District of Columbia", status: "in-progress", type: "government", contractor: "Beltway Framing", value: 6700000, sqft: 75000, startDate: "2025-07-01", scope: ["Interior Framing", "Furring", "Shaft Walls", "Soffits"], description: "Federal office building interior renovation with LGMF systems." },
+
+  // WISCONSIN
+  { id: 48, name: "Milwaukee Lakefront Hotel", city: "Milwaukee", state: "WI", stateFull: "Wisconsin", status: "awarded", type: "hospitality", contractor: "Badger Framing", value: 7400000, sqft: 88000, startDate: "2026-02-15", scope: ["Interior Framing", "Exterior Framing", "Soffits"], description: "Lakefront boutique hotel with CFS framing." },
+
+  // UTAH
+  { id: 49, name: "Salt Lake City Mixed-Use Development", city: "Salt Lake City", state: "UT", stateFull: "Utah", status: "in-progress", type: "mixed-use", contractor: "Beehive Framing", value: 10500000, sqft: 128000, startDate: "2025-08-15", scope: ["Load-Bearing Walls", "Interior Framing", "Floor Systems", "Exterior Framing"], description: "Transit-oriented mixed-use with CFS load-bearing structure." },
+
+  // MARYLAND
+  { id: 50, name: "Baltimore Inner Harbor Residences", city: "Baltimore", state: "MD", stateFull: "Maryland", status: "bidding", type: "residential", contractor: "TBD", value: 13100000, sqft: 158000, startDate: "2026-05-01", scope: ["Interior Framing", "Exterior Framing", "Shaft Walls", "Curtain Wall"], description: "Waterfront luxury residences with full CFS framing package." },
+];
+
+// ========== APP STATE ==========
+let filteredJobs = [...constructionJobs];
+let currentPage = 1;
+const jobsPerPage = 12;
+let activeStateFilter = "";
+
+// ========== INITIALIZATION ==========
+document.addEventListener("DOMContentLoaded", function() {
+  populateStateFilter();
+  updateLastUpdated();
+  applyFilters();
+  renderMap();
+});
+
+function updateLastUpdated() {
+  const now = new Date();
+  document.getElementById("lastUpdated").textContent = now.toLocaleDateString("en-US", {
+    year: "numeric", month: "short", day: "numeric"
+  });
+}
+
+function populateStateFilter() {
+  const states = [...new Set(constructionJobs.map(j => j.stateFull))].sort();
+  const select = document.getElementById("filterState");
+  states.forEach(s => {
+    const opt = document.createElement("option");
+    const abbr = constructionJobs.find(j => j.stateFull === s).state;
+    opt.value = abbr;
+    opt.textContent = s;
+    select.appendChild(opt);
+  });
+}
+
+// ========== FILTERING ==========
+function applyFilters() {
+  const stateVal = document.getElementById("filterState").value;
+  const statusVal = document.getElementById("filterStatus").value;
+  const typeVal = document.getElementById("filterType").value;
+  const searchVal = document.getElementById("filterSearch").value.toLowerCase().trim();
+  const sortVal = document.getElementById("sortBy").value;
+
+  filteredJobs = constructionJobs.filter(job => {
+    if (stateVal && job.state !== stateVal) return false;
+    if (statusVal && job.status !== statusVal) return false;
+    if (typeVal && job.type !== typeVal) return false;
+    if (searchVal) {
+      const searchFields = [job.name, job.city, job.state, job.stateFull, job.contractor, job.description, job.type].join(" ").toLowerCase();
+      if (!searchFields.includes(searchVal)) return false;
+    }
+    return true;
+  });
+
+  // Sort
+  filteredJobs.sort((a, b) => {
+    switch (sortVal) {
+      case "date-desc": return new Date(b.startDate) - new Date(a.startDate);
+      case "date-asc": return new Date(a.startDate) - new Date(b.startDate);
+      case "value-desc": return b.value - a.value;
+      case "value-asc": return a.value - b.value;
+      case "name-asc": return a.name.localeCompare(b.name);
+      case "sqft-desc": return b.sqft - a.sqft;
+      default: return 0;
+    }
+  });
+
+  currentPage = 1;
+  renderJobs();
+  updateStats();
+  updateActiveFilters();
+  updateMapHighlights();
+}
+
+function clearFilters() {
+  document.getElementById("filterState").value = "";
+  document.getElementById("filterStatus").value = "";
+  document.getElementById("filterType").value = "";
+  document.getElementById("filterSearch").value = "";
+  activeStateFilter = "";
+  applyFilters();
+}
+
+function filterByState(stateAbbr) {
+  const select = document.getElementById("filterState");
+  if (activeStateFilter === stateAbbr) {
+    select.value = "";
+    activeStateFilter = "";
+  } else {
+    select.value = stateAbbr;
+    activeStateFilter = stateAbbr;
+  }
+  applyFilters();
+}
+
+function updateActiveFilters() {
+  const container = document.getElementById("activeFilters");
+  const filters = [];
+  const stateVal = document.getElementById("filterState").value;
+  const statusVal = document.getElementById("filterStatus").value;
+  const typeVal = document.getElementById("filterType").value;
+  const searchVal = document.getElementById("filterSearch").value;
+
+  if (stateVal) {
+    const fullName = constructionJobs.find(j => j.state === stateVal)?.stateFull || stateVal;
+    filters.push({ label: "State: " + fullName, clear: () => { document.getElementById("filterState").value = ""; activeStateFilter = ""; applyFilters(); }});
+  }
+  if (statusVal) filters.push({ label: "Status: " + statusVal, clear: () => { document.getElementById("filterStatus").value = ""; applyFilters(); }});
+  if (typeVal) filters.push({ label: "Type: " + typeVal, clear: () => { document.getElementById("filterType").value = ""; applyFilters(); }});
+  if (searchVal) filters.push({ label: 'Search: "' + searchVal + '"', clear: () => { document.getElementById("filterSearch").value = ""; applyFilters(); }});
+
+  container.innerHTML = "";
+  filters.forEach(f => {
+    const tag = document.createElement("span");
+    tag.className = "filter-tag";
+    tag.innerHTML = f.label + ' <button aria-label="Remove filter">&times;</button>';
+    tag.querySelector("button").onclick = f.clear;
+    container.appendChild(tag);
+  });
+}
+
+// ========== STATS ==========
+function updateStats() {
+  document.getElementById("statTotal").textContent = filteredJobs.length;
+  const states = new Set(filteredJobs.map(j => j.state));
+  document.getElementById("statStates").textContent = states.size;
+  const inProgress = filteredJobs.filter(j => j.status === "in-progress").length;
+  document.getElementById("statInProgress").textContent = inProgress;
+  const totalValue = filteredJobs.reduce((sum, j) => sum + j.value, 0);
+  document.getElementById("statValue").textContent = formatCurrency(totalValue);
+}
+
+// ========== RENDERING ==========
+function renderJobs() {
+  const grid = document.getElementById("jobsGrid");
+  const start = (currentPage - 1) * jobsPerPage;
+  const end = start + jobsPerPage;
+  const pageJobs = filteredJobs.slice(start, end);
+
+  if (filteredJobs.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><h3>No jobs found</h3><p>Try adjusting your filters to see more results.</p></div>';
+  } else {
+    grid.innerHTML = pageJobs.map(job => renderJobCard(job)).join("");
+  }
+
+  document.getElementById("resultsCount").innerHTML =
+    "Showing <strong>" + Math.min(filteredJobs.length, start + 1) + "-" + Math.min(end, filteredJobs.length) + "</strong> of <strong>" + filteredJobs.length + "</strong> jobs";
+
+  renderPagination();
+}
+
+function renderJobCard(job) {
+  const statusClass = job.status;
+  const statusLabel = job.status.replace("-", " ").replace(/\b\w/g, c => c.toUpperCase());
+  const typeLabel = job.type.replace("-", " ").replace(/\b\w/g, c => c.toUpperCase());
+
+  return '<div class="job-card">' +
+    '<div class="job-card-header">' +
+      '<h3>' + escapeHtml(job.name) + '</h3>' +
+      '<div class="job-location">' + escapeHtml(job.city) + ', ' + escapeHtml(job.stateFull) + '</div>' +
+    '</div>' +
+    '<div class="job-card-body">' +
+      '<div class="job-detail-row"><span class="label">Type</span><span class="value">' + typeLabel + '</span></div>' +
+      '<div class="job-detail-row"><span class="label">Contractor</span><span class="value">' + escapeHtml(job.contractor) + '</span></div>' +
+      '<div class="job-detail-row"><span class="label">Est. Value</span><span class="value value-highlight">' + formatCurrency(job.value) + '</span></div>' +
+      '<div class="job-detail-row"><span class="label">Square Footage</span><span class="value">' + job.sqft.toLocaleString() + ' SF</span></div>' +
+      '<div class="job-detail-row"><span class="label">Start Date</span><span class="value">' + formatDate(job.startDate) + '</span></div>' +
+      '<p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.6rem;">' + escapeHtml(job.description) + '</p>' +
+      '<div class="scope-tags">' + job.scope.map(s => '<span class="scope-tag">' + escapeHtml(s) + '</span>').join("") + '</div>' +
+    '</div>' +
+    '<div class="job-card-footer">' +
+      '<span class="status-badge ' + statusClass + '">' + statusLabel + '</span>' +
+      '<span style="font-size:0.8rem; color:var(--text-muted);">ID: LGMF-' + String(job.id).padStart(4, "0") + '</span>' +
+    '</div>' +
+  '</div>';
+}
+
+// ========== PAGINATION ==========
+function renderPagination() {
+  const container = document.getElementById("pagination");
+  const totalPages = Math.ceil(filteredJobs.length / jobsPerPage);
+
+  if (totalPages <= 1) {
+    container.innerHTML = "";
+    return;
+  }
+
+  let html = '<button ' + (currentPage === 1 ? "disabled" : "") + ' onclick="goToPage(' + (currentPage - 1) + ')">&laquo; Prev</button>';
+
+  for (let i = 1; i <= totalPages; i++) {
+    if (totalPages > 7 && i > 3 && i < totalPages - 2 && Math.abs(i - currentPage) > 1) {
+      if (i === 4 || i === totalPages - 3) html += '<span class="page-info">...</span>';
+      continue;
+    }
+    html += '<button class="' + (i === currentPage ? "active" : "") + '" onclick="goToPage(' + i + ')">' + i + '</button>';
+  }
+
+  html += '<button ' + (currentPage === totalPages ? "disabled" : "") + ' onclick="goToPage(' + (currentPage + 1) + ')">Next &raquo;</button>';
+  container.innerHTML = html;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderJobs();
+  document.querySelector(".filter-panel").scrollIntoView({ behavior: "smooth" });
+}
+
+// ========== US MAP (Simplified SVG) ==========
+function renderMap() {
+  const statesWithJobs = new Set(constructionJobs.map(j => j.state));
+  // Simplified US state paths (approximate positions for a clean layout)
+  const stateData = {
+    "WA":{x:85,y:30,w:55,h:40},"OR":{x:75,y:75,w:55,h:45},"CA":{x:60,y:130,w:45,h:85},
+    "NV":{x:110,y:110,w:40,h:55},"ID":{x:145,y:55,w:35,h:60},"MT":{x:180,y:25,w:70,h:45},
+    "WY":{x:185,y:75,w:55,h:40},"UT":{x:150,y:125,w:40,h:50},"CO":{x:195,y:140,w:55,h:40},
+    "AZ":{x:135,y:185,w:45,h:55},"NM":{x:185,y:195,w:50,h:50},"ND":{x:260,y:25,w:55,h:35},
+    "SD":{x:260,y:65,w:55,h:35},"NE":{x:260,y:105,w:60,h:30},"KS":{x:265,y:140,w:60,h:30},
+    "OK":{x:270,y:175,w:60,h:30},"TX":{x:260,y:210,w:75,h:75},"MN":{x:320,y:25,w:50,h:45},
+    "IA":{x:325,y:80,w:45,h:30},"MO":{x:330,y:120,w:50,h:40},"AR":{x:335,y:170,w:40,h:35},
+    "LA":{x:340,y:210,w:40,h:35},"WI":{x:370,y:25,w:45,h:45},"IL":{x:380,y:80,w:30,h:55},
+    "MS":{x:380,y:175,w:30,h:45},"MI":{x:410,y:25,w:45,h:55},"IN":{x:415,y:85,w:25,h:45},
+    "KY":{x:415,y:135,w:50,h:25},"TN":{x:400,y:162,w:55,h:22},"AL":{x:415,y:188,w:30,h:40},
+    "OH":{x:445,y:85,w:35,h:40},"WV":{x:460,y:118,w:25,h:30},"VA":{x:470,y:135,w:50,h:25},
+    "NC":{x:465,y:162,w:55,h:22},"SC":{x:475,y:188,w:35,h:28},"GA":{x:450,y:195,w:35,h:35},
+    "FL":{x:460,y:235,w:45,h:55},"PA":{x:480,y:80,w:45,h:25},"NY":{x:500,y:40,w:45,h:35},
+    "NJ":{x:530,y:90,w:15,h:25},"CT":{x:535,y:72,w:15,h:12},"RI":{x:550,y:72,w:10,h:10},
+    "MA":{x:535,y:58,w:25,h:12},"VT":{x:525,y:30,w:15,h:25},"NH":{x:540,y:30,w:12,h:25},
+    "ME":{x:555,y:10,w:25,h:40},"MD":{x:500,y:112,w:30,h:15},"DE":{x:530,y:108,w:10,h:15},
+    "DC":{x:510,y:125,w:8,h:8},"HI":{x:180,y:270,w:40,h:20},"AK":{x:80,y:255,w:60,h:35}
+  };
+
+  const container = document.getElementById("mapContainer");
+  const tooltip = document.getElementById("mapTooltip");
+
+  let svg = '<svg viewBox="50 0 550 300" xmlns="http://www.w3.org/2000/svg">';
+
+  Object.entries(stateData).forEach(([abbr, pos]) => {
+    const hasJobs = statesWithJobs.has(abbr);
+    const jobCount = constructionJobs.filter(j => j.state === abbr).length;
+    const cls = "map-state" + (hasJobs ? " has-jobs" : "");
+
+    svg += '<g class="state-group" data-state="' + abbr + '">' +
+      '<rect class="' + cls + '" x="' + pos.x + '" y="' + pos.y + '" width="' + pos.w + '" height="' + pos.h + '" rx="3" />' +
+      '<text x="' + (pos.x + pos.w/2) + '" y="' + (pos.y + pos.h/2 + 4) + '" text-anchor="middle" font-size="' + (pos.w < 15 ? 6 : 9) + '" fill="' + (hasJobs ? "#1a365d" : "#718096") + '" font-weight="' + (hasJobs ? "700" : "500") + '" style="pointer-events:none;">' + abbr + '</text>';
+
+    if (hasJobs && pos.w >= 20) {
+      svg += '<circle cx="' + (pos.x + pos.w - 6) + '" cy="' + (pos.y + 6) + '" r="5" fill="#e67e22" style="pointer-events:none;"/>' +
+        '<text x="' + (pos.x + pos.w - 6) + '" y="' + (pos.y + 9) + '" text-anchor="middle" font-size="6" fill="white" font-weight="700" style="pointer-events:none;">' + jobCount + '</text>';
+    }
+
+    svg += '</g>';
+  });
+
+  svg += '</svg>';
+  container.insertAdjacentHTML("afterbegin", svg);
+
+  // Event listeners for map
+  container.querySelectorAll(".state-group").forEach(g => {
+    const abbr = g.dataset.state;
+    const rect = g.querySelector("rect");
+    const jobs = constructionJobs.filter(j => j.state === abbr);
+
+    g.addEventListener("mouseenter", function(e) {
+      const fullName = jobs.length > 0 ? jobs[0].stateFull : getStateName(abbr);
+      tooltip.textContent = fullName + " - " + jobs.length + " job" + (jobs.length !== 1 ? "s" : "");
+      tooltip.classList.add("visible");
+    });
+
+    g.addEventListener("mousemove", function(e) {
+      const rect = container.getBoundingClientRect();
+      tooltip.style.left = (e.clientX - rect.left + 10) + "px";
+      tooltip.style.top = (e.clientY - rect.top - 30) + "px";
+    });
+
+    g.addEventListener("mouseleave", function() {
+      tooltip.classList.remove("visible");
+    });
+
+    g.addEventListener("click", function() {
+      if (jobs.length > 0) {
+        filterByState(abbr);
+      }
+    });
+  });
+}
+
+function updateMapHighlights() {
+  const selectedState = document.getElementById("filterState").value;
+  document.querySelectorAll(".map-state").forEach(rect => {
+    rect.classList.remove("active");
+  });
+  if (selectedState) {
+    const group = document.querySelector('.state-group[data-state="' + selectedState + '"]');
+    if (group) group.querySelector(".map-state").classList.add("active");
+  }
+}
+
+function getStateName(abbr) {
+  const names = {"WA":"Washington","OR":"Oregon","CA":"California","NV":"Nevada","ID":"Idaho","MT":"Montana","WY":"Wyoming","UT":"Utah","CO":"Colorado","AZ":"Arizona","NM":"New Mexico","ND":"North Dakota","SD":"South Dakota","NE":"Nebraska","KS":"Kansas","OK":"Oklahoma","TX":"Texas","MN":"Minnesota","IA":"Iowa","MO":"Missouri","AR":"Arkansas","LA":"Louisiana","WI":"Wisconsin","IL":"Illinois","MS":"Mississippi","MI":"Michigan","IN":"Indiana","KY":"Kentucky","TN":"Tennessee","AL":"Alabama","OH":"Ohio","WV":"West Virginia","VA":"Virginia","NC":"North Carolina","SC":"South Carolina","GA":"Georgia","FL":"Florida","PA":"Pennsylvania","NY":"New York","NJ":"New Jersey","CT":"Connecticut","RI":"Rhode Island","MA":"Massachusetts","VT":"Vermont","NH":"New Hampshire","ME":"Maine","MD":"Maryland","DE":"Delaware","DC":"District of Columbia","HI":"Hawaii","AK":"Alaska"};
+  return names[abbr] || abbr;
+}
+
+// ========== UTILITIES ==========
+function formatCurrency(val) {
+  if (val >= 1000000) return "$" + (val / 1000000).toFixed(1) + "M";
+  if (val >= 1000) return "$" + (val / 1000).toFixed(0) + "K";
+  return "$" + val;
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
 </body>
- 
 </html>
